@@ -31,20 +31,19 @@ resource "aws_security_group_rule" "allow-apps-to-mysql" {
 }
 
 # Utilizes a custom Terraform module to create MySQL database instances based on a provided list of configurations (var.mysql-dbs).
-# This module is sourced from a private GitLab repository and specified by a tag, allowing for version-controlled infrastructure as code.
+# Sourced from the public infra-modules repository, pinned to a release tag.
 # Various settings, including environment, engine version, database names, master credentials, and instance class, are dynamically set per-instance.
 module "mysql-dbs" {
-    for_each = var.mysql-dbs
-    source = "git@gitlab.com:exp/exp-infra-modules.git//exp-mysql?ref=tags/v1.5.2"
-    subnet-group = aws_db_subnet_group.private-db-subnets.name
-    service = each.value.service
-    env = var.env
-    engine-version = each.value.engine-version
-    database-name = each.value.database-name
-    master-user = jsondecode(data.aws_secretsmanager_secret_version.exp-infra-secrets-current.secret_string)["${each.value.service}_rds_username"]
-    master-pass = jsondecode(data.aws_secretsmanager_secret_version.exp-infra-secrets-current.secret_string)["${each.value.service}_rds_password"]
-    security-group = aws_security_group.exp-mysql.id
-    snapshot-mode = each.value.snapshot-mode
-    snapshot-id = each.value.snapshot-id
-    instance-class = each.value.instance-class
+  for_each       = var.mysql-dbs
+  source         = "git::https://github.com/hf-monteiro/infra-modules.git//exp-rds-mysql?ref=v1.0.0"
+  subnet-group   = aws_db_subnet_group.private-db-subnets.name
+  service        = each.value.service
+  env            = var.env
+  engine-version = each.value.engine-version
+  database-name  = each.value.database-name
+  master-user    = jsondecode(data.aws_secretsmanager_secret_version.exp-infra-secrets-current.secret_string)["${each.value.service}_rds_username"]
+  security-group = aws_security_group.exp-mysql.id
+  snapshot-mode  = each.value.snapshot-mode
+  snapshot-id    = each.value.snapshot-id
+  instance-class = each.value.instance-class
 }

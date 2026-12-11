@@ -34,14 +34,14 @@ resource "aws_efs_file_system_policy" "fs-policy" {
 }
 
 resource "aws_efs_mount_target" "efs-mount" {
-  file_system_id  = aws_efs_file_system.exp-efs-dev.id
-  subnet_id       = module.vpc.public-subnets["us-east-1a"].id
+  file_system_id = aws_efs_file_system.exp-efs-dev.id
+  subnet_id      = module.vpc.public-subnets["us-east-1a"].id
 }
 resource "aws_efs_mount_target" "efs-mount-2" {
-  file_system_id  = aws_efs_file_system.exp-efs-dev.id
-  subnet_id       = module.vpc.public-subnets["us-east-1b"].id
+  file_system_id = aws_efs_file_system.exp-efs-dev.id
+  subnet_id      = module.vpc.public-subnets["us-east-1b"].id
 }
 resource "aws_efs_mount_target" "efs-mount-3" {
-  file_system_id  = aws_efs_file_system.exp-efs-dev.id
-  subnet_id       = module.vpc.public-subnets["us-east-1c"].id
+  file_system_id = aws_efs_file_system.exp-efs-dev.id
+  subnet_id      = module.vpc.public-subnets["us-east-1c"].id
 }
