@@ -28,30 +28,6 @@ variable "k8s" {
   default     = true
 }
 
-variable "worker-instance-types" {
-  type        = list(any)
-  description = "The types of instances that are allowed in the worker node group"
-  default     = ["t3.2xlarge"]
-}
-
-variable "desired-size" {
-  type        = string
-  description = "The desired number of worker nodes"
-  default     = 3
-}
-
-variable "max-size" {
-  type        = string
-  description = "The maximum number of worker nodes"
-  default     = 5
-}
-
-variable "min-size" {
-  type        = string
-  description = "The minimum number of worker nodes"
-  default     = 1
-}
-
 variable "mysql-dbs" {
   type = map(object({
     service        = string,

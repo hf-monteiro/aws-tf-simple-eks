@@ -42,6 +42,3 @@ data "aws_iam_policy_document" "exp-oid-policy" {
   }
 }
 
-data "tls_certificate" "eks-cert" {
-  url = module.eks-cluster.eks-cert
-}
