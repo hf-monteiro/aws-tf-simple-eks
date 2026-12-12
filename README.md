@@ -1,5 +1,7 @@
 # AWS Simple EKS Environment
 
+[![CI](https://github.com/hf-monteiro/aws-tf-simple-eks/actions/workflows/ci.yml/badge.svg)](https://github.com/hf-monteiro/aws-tf-simple-eks/actions/workflows/ci.yml)
+
 Terraform configuration for a production-oriented EKS environment on AWS. Includes VPC with private networking, EKS cluster with OIDC, Karpenter auto-scaling, ArgoCD, External Secrets Operator, ECR repositories, EFS persistent storage, Aurora MySQL databases, S3 buckets, and VPC endpoints for private AWS service access.
 
 ## Architecture
