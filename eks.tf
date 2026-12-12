@@ -29,12 +29,15 @@ resource "aws_iam_role" "sm-role" {
 # Define a module for creating an IAM role specifically for service accounts in EKS that require access to AWS resources.
 # This role is configured to attach a policy for external secrets and define OIDC providers for authentication.
 module "external_secrets_role" {
-  source  = "terraform-aws-modules/iam/aws//modules/iam-role-for-service-accounts-eks"
-  version = "5.28.0"
+  source  = "terraform-aws-modules/iam/aws//modules/iam-role-for-service-accounts"
+  version = "6.11.3"
 
-  role_name = "external-secrets" # Name of the IAM role.
+  name            = "external-secrets" # Name of the IAM role.
+  use_name_prefix = false
 
-  attach_external_secrets_policy = true # Automatically attach a policy for external secrets access.
+  attach_external_secrets_policy = true # Attach the External Secrets policy, scoped to the secret below.
+  # v6 grants no secret access by default; allow only the infrastructure secret.
+  external_secrets_secrets_manager_arns = [data.aws_secretsmanager_secret.exp-infra-secrets.arn]
 
   oidc_providers = {
     main = {

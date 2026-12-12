@@ -39,11 +39,11 @@ flowchart TD
 
 - **Network:** VPC from `exp-vpc` with EKS subnet tags, an S3 gateway endpoint on the private route table, and a Secrets Manager interface endpoint.
 - **EKS:** cluster from `exp-eks` with a managed node group in the private subnets. The API endpoint is public and restricted to your current IP (looked up from `ifconfig.co` at plan time) plus placeholder CIDRs in `eks.tf`.
-- **IAM:** `oid-role` and `sm-role` (Secrets Manager read access to `exp-infra-secrets`), and an `external-secrets` IRSA role for the `external-secrets:external-secrets` service account.
+- **IAM:** `oid-role` and `sm-role` (Secrets Manager read access to `exp-infra-secrets`), and an `external-secrets` IRSA role (`terraform-aws-modules/iam` v6) for the `external-secrets:external-secrets` service account, limited to the `exp-infra-secrets` secret.
 - **Data:** one Aurora MySQL cluster per entry in `mysql-dbs` (from `exp-rds-mysql`, with the master password managed by AWS), with a security group allowing MySQL from the EKS cluster security group.
 - **Storage:** three ECR repositories, an EFS file system with mount targets in the three public subnets, and two S3 buckets from `exp-s3-website`, which are public-read website buckets.
 
-Terraform does not install ArgoCD, External Secrets Operator, ExternalDNS, Karpenter, the AWS Load Balancer Controller or the EFS CSI driver. `ebs-csi-policy.json` and `argo/iam_policy.json` are reference policies and are not used by the Terraform code. `karpenter/provisioner.yml` uses the `v1alpha5` `Provisioner` and `v1alpha1` `AWSNodeTemplate` APIs, which current Karpenter releases no longer serve.
+Terraform does not install ArgoCD, External Secrets Operator, ExternalDNS, Karpenter, the AWS Load Balancer Controller or the EFS CSI driver. `ebs-csi-policy.json` and `argo/iam_policy.json` are reference policies and are not used by the Terraform code. `karpenter/provisioner.yml` uses the Karpenter v1 API (`NodePool` and `EC2NodeClass`); it expects a `KarpenterNodeRole-<cluster>` IAM role and subnets and security groups tagged `karpenter.sh/discovery: <cluster>`, which this Terraform does not create.
 
 ## Repository Structure
 
@@ -69,7 +69,7 @@ Terraform does not install ArgoCD, External Secrets Operator, ExternalDNS, Karpe
 │   ├── argoui.yml           # ArgoCD UI service
 │   └── iam_policy.json      # IAM policy (reference)
 └── karpenter/
-    └── provisioner.yml      # Karpenter Provisioner + AWSNodeTemplate (v1alpha5)
+    └── provisioner.yml      # Karpenter v1 NodePool + EC2NodeClass
 ```
 
 ## Prerequisites
@@ -110,13 +110,13 @@ After the cluster is up, configure `kubectl`:
 aws eks update-kubeconfig --name <cluster-name> --region us-east-1
 ```
 
-Install the controllers the manifests depend on (EFS CSI driver, AWS Load Balancer Controller, ArgoCD in the `exp-argocd` namespace, Karpenter), then apply the manifests:
+Install the controllers the manifests depend on (EFS CSI driver, AWS Load Balancer Controller, ArgoCD in the `exp-argocd` namespace, Karpenter 1.x), then apply the manifests. The Karpenter file uses `${CLUSTER_NAME}`, so render it with `envsubst` first:
 
 ```shell
 kubectl apply -f storageclass.yml
 kubectl apply -f argo/
 kubectl apply -f add-ons/
-kubectl apply -f karpenter/
+CLUSTER_NAME=<cluster-name> envsubst < karpenter/provisioner.yml | kubectl apply -f -
 ```
 
 ## License
