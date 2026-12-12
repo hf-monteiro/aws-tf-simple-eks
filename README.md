@@ -108,3 +108,7 @@ kubectl apply -f argo/
 kubectl apply -f add-ons/
 kubectl apply -f karpenter/
 ```
+
+## License
+
+Released under the [MIT License](LICENSE).
